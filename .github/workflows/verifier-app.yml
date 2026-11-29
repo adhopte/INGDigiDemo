@@ -1,4 +1,6 @@
 name: Proximity verifier app
+permissions:
+  contents: write
 on:
   workflow_dispatch:
   push:
@@ -45,3 +47,12 @@ jobs:
         with:
           name: IN-Groupe-Verifier-ios-unsigned
           path: verifier-app/iosApp/build/IN-Groupe-Verifier-unsigned.ipa
+      - name: Publish IPA to the Render site (main only)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cp verifier-app/iosApp/build/IN-Groupe-Verifier-unsigned.ipa public/downloads/IN-Groupe-Verifier-unsigned.ipa
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/downloads/IN-Groupe-Verifier-unsigned.ipa
+          git commit -m "Publish unsigned iOS verifier IPA" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main
