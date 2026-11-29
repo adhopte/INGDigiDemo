@@ -1,0 +1,20 @@
+[versions]
+agp = "8.11.1"
+kotlin = "2.2.21"
+compose = "1.10.1"
+multipaz = "0.102.0"
+activity = "1.10.1"
+
+[libraries]
+multipaz = { module = "org.multipaz:multipaz", version.ref = "multipaz" }
+multipaz-compose = { module = "org.multipaz:multipaz-compose", version.ref = "multipaz" }
+multipaz-doctypes = { module = "org.multipaz:multipaz-doctypes", version.ref = "multipaz" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+
+[plugins]
+androidApplication = { id = "com.android.application", version.ref = "agp" }
+androidLibrary = { id = "com.android.library", version.ref = "agp" }
+kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "compose" }
+composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

@@ -1,0 +1,6 @@
+build/
+.gradle/
+*.iml
+local.properties
+.kotlin/
+iosApp/*.xcodeproj

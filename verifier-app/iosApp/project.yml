@@ -1,0 +1,34 @@
+name: INGVerifier
+options:
+  bundleIdPrefix: com.ingroupe
+  deploymentTarget: { iOS: "16.0" }
+settings:
+  base:
+    MARKETING_VERSION: 1.0.0
+    CURRENT_PROJECT_VERSION: 1
+    SWIFT_VERSION: 5.0
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+targets:
+  INGVerifier:
+    type: application
+    platform: iOS
+    sources: [iosApp]
+    info:
+      path: iosApp/Info.plist
+      properties:
+        CFBundleDisplayName: IN Groupe Verifier
+        UILaunchScreen: {}
+        NSCameraUsageDescription: The camera is used to scan the wallet's QR code.
+        NSBluetoothAlwaysUsageDescription: Bluetooth is used to read the credential from the holder's wallet.
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ingroupe.verifier
+        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS: ["$(inherited)", "-framework", "Shared"]
+    preBuildScripts:
+      - name: Build Kotlin framework
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/.."
+          ./gradlew :shared:embedAndSignAppleFrameworkForXcode

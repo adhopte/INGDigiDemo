@@ -1,0 +1,47 @@
+name: Proximity verifier app
+on:
+  workflow_dispatch:
+  push:
+    paths: ['verifier-app/**', '.github/workflows/verifier-app.yml']
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build APK
+        working-directory: verifier-app
+        run: ./gradlew :androidApp:assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IN-Groupe-Verifier-android
+          path: verifier-app/androidApp/build/outputs/apk/release/androidApp-release.apk
+
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Generate Xcode project
+        run: brew install xcodegen && cd verifier-app/iosApp && xcodegen generate
+      - name: Archive (unsigned)
+        working-directory: verifier-app/iosApp
+        run: |
+          xcodebuild -project INGVerifier.xcodeproj -scheme INGVerifier -configuration Release \
+            -sdk iphoneos -archivePath build/INGVerifier.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" archive
+      - name: Package IPA
+        working-directory: verifier-app/iosApp
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/INGVerifier.xcarchive/Products/Applications/INGVerifier.app build/ipa/Payload/
+          (cd build/ipa && zip -qr ../IN-Groupe-Verifier-unsigned.ipa Payload)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IN-Groupe-Verifier-ios-unsigned
+          path: verifier-app/iosApp/build/IN-Groupe-Verifier-unsigned.ipa
