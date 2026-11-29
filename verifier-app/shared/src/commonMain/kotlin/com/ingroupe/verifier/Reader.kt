@@ -96,7 +96,7 @@ object ProximityReader {
             status("Parsing response…")
             val response = DeviceResponse.fromDataItem(Cbor.decode(plain))
             status("Verifying signatures…")
-            response.verify(sessionTranscript, AsymmetricKey.anonymous(eReaderKey), request)
+            response.verify(sessionTranscript, AsymmetricKey.anonymous(eReaderKey))
             val doc = response.documents.firstOrNull { it.docType == kind.docType }
                 ?: error("The wallet did not return a ${kind.title}.")
             status("Reading attributes…")
