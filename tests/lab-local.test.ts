@@ -56,12 +56,13 @@ describe('issuance workspace on the LOCAL issuer (temporary, while the external 
     };
     const elements = (b64: string, ns: string) => Object.fromEntries(((dec.decode(Buffer.from(b64, 'base64url')) as Map<string, any>).get('nameSpaces') as Map<string, Tag[]>).get(ns)!.map((t) => { const m = dec.decode(t.value) as Map<string, any>; return [m.get('elementIdentifier'), m.get('elementValue')]; }));
     const pid = elements(await get('demo_pid_mdoc'), 'eu.europa.ec.eudi.pid.1');
-    expect(pid).toMatchObject({ family_name: 'Morgan', given_name: 'Alex', nationality: ['PL'], issuing_country: 'PL', age_over_18: true });
+    expect(pid).toMatchObject({ family_name: 'Morgan', given_name: 'Alex', nationality: ['PL'], issuing_country: 'PL' });
+    expect(pid.age_over_18).toBeUndefined(); // only what the workspace holds, like the external issuer
     expect(pid.portrait).toBeInstanceOf(Uint8Array); // the portrait as bytes
     expect(pid.birth_date).toBeInstanceOf(Tag);
     const mdl = elements(await get('demo_mdl_mdoc'), 'org.iso.18013.5.1');
-    expect(mdl).toMatchObject({ family_name: 'Morgan', document_number: 'AA12345', un_distinguishing_sign: 'PL', height: 178, age_over_21: true });
-    expect(mdl.driving_privileges[0].get('vehicle_category_code')).toBe('B'); // "B" becomes the structured list
+    expect(mdl).toMatchObject({ family_name: 'Morgan', document_number: 'AA12345', un_distinguishing_sign: 'PL', height: 178, driving_privileges: 'B' }); // as entered, like at the external issuer
+    expect(mdl.age_over_21).toBeUndefined();
     const bc = await get('demo_birth_certificate');
     const disclosed = Object.fromEntries(bc.split('~').slice(1, -1).map((d) => { const a = JSON.parse(Buffer.from(d, 'base64url').toString()); return [a[1], a[2]]; }));
     expect(disclosed).toMatchObject({ birth_record_reference: 'AA123456789', family_name: 'Morgan', birth_city: 'Łódź' });
@@ -115,5 +116,22 @@ describe('issuance workspace on the LOCAL issuer (temporary, while the external 
     // ISSUER_PORTAL_SOURCE=local only changes the preselection
     const pre = testConfig({ MOCK_MODE: 'false', ISSUER_MODE: 'external', ISSUER_API_BASE_URL: 'https://issuer.example.test', ISSUER_SOR_API_BASE: SOR, ISSUER_PORTAL_SOURCE: 'local' });
     expect((await request(createApp(pre, await createServices(pre, (async () => new Response('{}')) as unknown as typeof fetch))).get('/demo-issuer')).text).toContain('data-default-issuer="local"');
+  });
+});
+
+describe('the local issuer\'s credentials look like the external issuer\'s', () => {
+  it('names and claim labels come from the external issuer (never a raw translation key)', async () => {
+    const { svc } = await setup();
+    const c = (svc.local.metadata() as any).credential_configurations_supported;
+    const name = (id: string, loc = 'en') => c[id].display.find((d: any) => d.locale === loc).name;
+    expect(name('demo_mdl_mdoc')).toBe('Mobile Driving Licence');
+    expect(name('demo_pid_mdoc')).toBe('Digital Identity');
+    expect(name('demo_mdl_mdoc', 'fr')).toBe('Permis de conduire mobile');
+    const label = (id: string, el: string, loc = 'en') => c[id].credential_metadata.claims.find((x: any) => x.path.at(-1) === el).display.find((d: any) => d.locale === loc).name;
+    expect(label('demo_mdl_mdoc', 'height')).toBe('Height (cm)');
+    expect(label('demo_mdl_mdoc', 'document_number')).toBe('Licence number');
+    expect(label('demo_mdl_mdoc', 'driving_privileges')).toBe('Driving privileges');
+    expect(label('demo_mdl_mdoc', 'driving_privileges', 'fr')).toBe('Catégories');
+    for (const cfg of Object.values(c) as any[]) for (const claim of cfg.credential_metadata.claims) for (const d of claim.display) expect(d.name, `${cfg.scope} ${claim.path.join('/')}`).not.toMatch(/^claim\./);
   });
 });

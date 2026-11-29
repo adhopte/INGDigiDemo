@@ -29,13 +29,6 @@ interface CaseRecord {
 }
 
 const MAX_CASES = 300;
-const today = () => new Date();
-const ageOver = (born: string, years: number, now = today()) => {
-  const b = new Date(`${born}T00:00:00Z`);
-  if (Number.isNaN(b.getTime())) return undefined;
-  return b.getTime() <= Date.UTC(now.getUTCFullYear() - years, now.getUTCMonth(), now.getUTCDate());
-};
-
 /**
  * The issuance workspace backed by the local issuer: presets, credential configurations and "cases" (one identity + its credentials = one
  * pre-authorised offer with a 6-digit transaction code), shaped like the external issuer's data API so the same page drives both.
@@ -62,27 +55,19 @@ export class LocalLab {
     };
   }
 
-  /** The attributes of one credential: what the identity provides (where the credential has such a field) plus the entered ones, plus derived age flags. */
+  /** The attributes of one credential: what the identity provides (where the credential has such a field) plus the entered ones: exactly what the external issuer's workspace puts in its record. */
   private attributesOf(conf: LabConfiguration, identity: Record<string, string>, entered: Record<string, unknown>, portraitFromIdentity: boolean): Record<string, unknown> {
     const names = new Set(conf.fields.map((f) => f.name));
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(identity)) if (k !== 'portrait' && names.has(k) && v) out[k] = v;
     if (portraitFromIdentity && names.has('portrait') && identity.portrait) out.portrait = identity.portrait;
     Object.assign(out, entered);
-    const born = typeof out.birth_date === 'string' ? out.birth_date : '';
-    if (born) {
-      if (names.has('age_over_18') && out.age_over_18 === undefined) out.age_over_18 = ageOver(born, 18);
-      if (names.has('age_over_21') && out.age_over_21 === undefined) out.age_over_21 = ageOver(born, 21);
-    }
     return out;
   }
 
-  /** Attribute values → what the local issuer puts into the credential (driving privileges as the structured list, nationality as the list the PID uses). */
+  /** Attribute values → what the local issuer puts into the credential: as entered (the driving privileges stay the text entered, like at the external issuer), the PID's nationality as the list the PID uses. */
   private claimsFor(attestation: string, attrs: Record<string, unknown>): Claims {
     const c: Record<string, unknown> = { ...attrs };
-    if (attestation === 'mdl' && typeof c.driving_privileges === 'string') {
-      c.driving_privileges = [{ vehicle_category_code: c.driving_privileges, ...(c.issue_date ? { issue_date: c.issue_date } : {}), ...(c.expiry_date ? { expiry_date: c.expiry_date } : {}) }];
-    }
     if (attestation === 'pid' && typeof c.nationality === 'string') c.nationality = [c.nationality];
     return c as Claims;
   }

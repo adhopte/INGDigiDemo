@@ -4,6 +4,7 @@ import type { AppConfig, AttestationConfig } from '../../config.js';
 import { LOCALES, translator } from '../../i18n/index.js';
 import { issueMdoc } from '../../mdoc/issue.js';
 import { issueSdJwt, SD_JWT_TYP, type Claims } from '../../sdjwt/index.js';
+import { claimLabel, credentialName } from '../lab-labels.js';
 import { createIssuerCertificate } from './certificate.js';
 import { RESPONSE_ENCRYPTION, RequestEncryption } from './encryption.js';
 import type { KeyMaterial } from './keys.js';
@@ -385,7 +386,7 @@ export class LocalIssuer {
   metadata(): Record<string, unknown> {
     const configs: Record<string, unknown> = {};
     for (const a of Object.values(this.cfg.attestations).filter((x) => x.formats.includes('dc+sd-jwt'))) {
-      const display = LOCALES.map((l) => ({ name: translator(l.code)(`att.${a.key}.name`), locale: l.code }));
+      const display = LOCALES.map((l) => ({ name: credentialName(a.key, l.code, translator(l.code)(`att.${a.key}.name`)), locale: l.code }));
       configs[a.credentialConfigurationId] = {
         format: SD_JWT_TYP,
         vct: a.vct,
@@ -394,20 +395,20 @@ export class LocalIssuer {
         credential_signing_alg_values_supported: ['ES256'],
         // HAIP wallets refuse a jwt proof type without key_attestations_required (same levels as the SIGMA issuer: basic key storage / user authentication)
         // both proof types, like the SIGMA issuer: a jwt proof carrying a key attestation, or the attestation itself
-        claims: a.claims.map((c) => ({ path: [c], display: LOCALES.map((l) => ({ name: translator(l.code)(`claim.${c}`), locale: l.code })) })), // older wallet versions read the claims here, newer ones from credential_metadata
+        claims: a.claims.map((c) => ({ path: [c], display: LOCALES.map((l) => ({ name: claimLabel(a.key, c, l.code, translator(l.code)(`claim.${c}`)), locale: l.code })) })), // older wallet versions read the claims here, newer ones from credential_metadata
         proof_types_supported: { attestation: PROOF_TYPE, jwt: PROOF_TYPE },
         display,
         credential_metadata: {
           display,
-          claims: a.claims.map((c) => ({ path: [c], display: LOCALES.map((l) => ({ name: translator(l.code)(`claim.${c}`), locale: l.code })) })),
+          claims: a.claims.map((c) => ({ path: [c], display: LOCALES.map((l) => ({ name: claimLabel(a.key, c, l.code, translator(l.code)(`claim.${c}`)), locale: l.code })) })),
         },
       };
     }
     // the same attestations as ISO 18013-5 mdoc (the only format that can also be shared in proximity, wallet to reader)
     for (const a of Object.values(this.cfg.attestations).filter((x) => x.localMdoc && x.mdoc)) {
       const m = a.mdoc!;
-      const display = LOCALES.map((l) => ({ name: translator(l.code)(`att.${a.key}.name`), locale: l.code }));
-      const claims = Object.values(m.elements).map((e) => ({ path: [m.namespace, e], display: LOCALES.map((l) => ({ name: translator(l.code)(`claim.${e}`), locale: l.code })) }));
+      const display = LOCALES.map((l) => ({ name: credentialName(a.key, l.code, translator(l.code)(`att.${a.key}.name`)), locale: l.code }));
+      const claims = Object.values(m.elements).map((e) => ({ path: [m.namespace, e], display: LOCALES.map((l) => ({ name: claimLabel(a.key, e, l.code, translator(l.code)(`claim.${e}`)), locale: l.code })) }));
       configs[configIdOf(a, 'mdoc')] = {
         format: 'mso_mdoc', doctype: m.docType, scope: configIdOf(a, 'mdoc'),
         cryptographic_binding_methods_supported: ['cose_key'], credential_signing_alg_values_supported: [-7],
