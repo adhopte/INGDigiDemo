@@ -7,7 +7,6 @@
       <h2 id="cv-h"><%= t('ins.account.cover') %></h2>
       <dl class="meta">
         <% if (name) { %><dt><%= t('rental.driver.name') %></dt><dd><%= name %></dd><% } %>
-        <% if (c.date_of_birth) { %><dt><%= t('claim.date_of_birth') %></dt><dd><%= fmtClaim('date_of_birth', c.date_of_birth) %></dd><% } %>
         <dt><%= t('claim.personal_administrative_number') %></dt><dd class="mono"><%= member %></dd>
         <% if (c.starting_date) { %><dt><%= t('claim.starting_date') %></dt><dd><%= fmtClaim('starting_date', c.starting_date) %></dd><% } %>
         <% if (c.ending_date) { %><dt><%= t('claim.ending_date') %></dt><dd><%= fmtClaim('ending_date', c.ending_date) %></dd><% } %>

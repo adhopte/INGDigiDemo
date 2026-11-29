@@ -968,7 +968,6 @@
           "claims": [
             "personal_administrative_number",
             "subject",
-            "date_of_birth",
             "starting_date",
             "ending_date",
             "issuing_country",
@@ -977,13 +976,11 @@
           "minClaims": [
             "personal_administrative_number",
             "subject",
-            "date_of_birth",
             "ending_date"
           ],
           "compactClaims": [
             "personal_administrative_number",
             "subject",
-            "date_of_birth",
             "ending_date"
           ]
         }

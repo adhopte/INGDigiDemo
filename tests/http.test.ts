@@ -923,6 +923,7 @@ describe('Demo Health (PID → Health ID → EHIC) and Demo Insure (EHIC login)'
     expect(acc.text).toContain('Your cover is valid.');
     expect(acc.text).toContain('Camille Demo'); // the member's name travels in the card's subject
     expect(acc.text).toMatch(/HI••••••\d{3}/); // member number masked
+    expect(acc.text).not.toMatch(/1992|April/); // the insurer does not ask for the date of birth
   });
 
   it('cover standing, and the requests stay QR-sized; the local issuer declares the mdoc configurations', async () => {
@@ -943,6 +944,7 @@ describe('Demo Health (PID → Health ID → EHIC) and Demo Insure (EHIC login)'
       const q = JSON.parse(new URL(link).searchParams.get('dcql_query')!);
       expect(q.credentials[0]).toMatchObject({ format: 'mso_mdoc', meta: { doctype_value: doc } }); // by value: the mdoc (the EUDI reference issuer format)
       expect(link.length, `${rp}/${pres}`).toBeLessThan(1700);
+      if (rp === 'insurance') expect(q.credentials[0].claims.map((c: any) => c.path[1])).not.toContain('date_of_birth'); // the EHIC alone signs in
     }
     const md = (svc.local.metadata() as any).credential_configurations_supported;
     expect(md.demo_ehic).toBeUndefined(); // Health ID and EHIC exist only as mdoc: online and offline
