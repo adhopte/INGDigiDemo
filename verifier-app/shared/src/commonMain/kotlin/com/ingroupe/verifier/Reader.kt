@@ -36,6 +36,25 @@ object ProximityReader {
         scenario: Scenario,
         status: (String) -> Unit,
     ): ReadResult {
+        var stage = "start"
+        val st: (String) -> Unit = { stage = it; status(it) }
+        try {
+            return readInternal(qr, kind, scenario, st)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            throw IllegalStateException(
+                "Stage: $stage\n${e::class.simpleName}: ${e.message ?: "(no message)"}\n\n" +
+                    e.stackTraceToString().lines().take(14).joinToString("\n"), e)
+        }
+    }
+
+    private suspend fun readInternal(
+        qr: String,
+        kind: CredentialKind,
+        scenario: Scenario,
+        status: (String) -> Unit,
+    ): ReadResult {
         require(qr.startsWith("mdoc:")) { "This QR code is not an mdoc device engagement (expected mdoc:…)." }
         status("Reading device engagement…")
         val encodedEngagement = qr.removePrefix("mdoc:").fromBase64Url()
@@ -49,6 +68,7 @@ object ProximityReader {
         }
         val encodedTranscript = Cbor.encode(sessionTranscript)
 
+        status("Preparing request…")
         val methods = MdocConnectionMethod.disambiguate(engagement.connectionMethods, MdocRole.MDOC_READER)
         val method = methods.firstOrNull() ?: error("The wallet did not offer a supported connection method.")
 
@@ -73,11 +93,13 @@ object ProximityReader {
             runCatching {
                 transport.sendMessage(encryption.encryptMessage(null, Constants.SESSION_DATA_STATUS_SESSION_TERMINATION))
             }
-            status("Verifying signatures…")
+            status("Parsing response…")
             val response = DeviceResponse.fromDataItem(Cbor.decode(plain))
+            status("Verifying signatures…")
             response.verify(sessionTranscript, AsymmetricKey.anonymous(eReaderKey), request)
             val doc = response.documents.firstOrNull { it.docType == kind.docType }
                 ?: error("The wallet did not return a ${kind.title}.")
+            status("Reading attributes…")
             return describe(doc, kind, scenario)
         } finally {
             runCatching { transport.close() }

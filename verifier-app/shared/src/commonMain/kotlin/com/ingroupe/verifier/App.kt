@@ -239,7 +239,7 @@ private fun FailedScreen(s: Screen.Failed, onRetry: () -> Unit, onHome: () -> Un
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Accent).padding(14.dp)) {
         Text("Verification failed", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
     }
-    Text(s.message, color = Ink)
+    Text(s.message, color = Ink, fontSize = 11.sp, lineHeight = 14.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
     PrimaryButton("Scan again", onRetry)
     GhostButton("Back to start", onHome)
 }
