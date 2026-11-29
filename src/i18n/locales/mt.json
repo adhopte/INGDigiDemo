@@ -796,5 +796,8 @@
   "ins.claims.review": "Taħt eżami",
   "mockw.no_hiid": "M’hemm l-ebda ID tas-saħħa f’dan il-wallet. Idħol l-ewwel f’Demo Health bil-PID.",
   "mockw.no_ehic": "M’hemm l-ebda EHIC f’dan il-wallet. Ikseb l-ewwel minn Demo Health (idħol bl-ID tas-saħħa).",
-  "mockw.go_health": "Mur għal Demo Health"
+  "mockw.go_health": "Mur għal Demo Health",
+  "lab.issuer.label": "Emittent",
+  "lab.issuer.ingroupe": "Emittent ta’ IN Groupe",
+  "lab.issuer.local": "Emittent lokali"
 }

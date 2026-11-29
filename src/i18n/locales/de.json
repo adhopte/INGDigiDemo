@@ -796,5 +796,8 @@
   "ins.claims.review": "In Prüfung",
   "mockw.no_hiid": "Keine Gesundheits-ID in dieser Wallet. Melden Sie sich zuerst bei Demo Health mit Ihrem PID an.",
   "mockw.no_ehic": "Keine EHIC in dieser Wallet. Holen Sie sie zuerst bei Demo Health (Anmeldung mit Ihrer Gesundheits-ID).",
-  "mockw.go_health": "Zu Demo Health"
+  "mockw.go_health": "Zu Demo Health",
+  "lab.issuer.label": "Aussteller",
+  "lab.issuer.ingroupe": "IN-Groupe-Aussteller",
+  "lab.issuer.local": "Lokaler Aussteller"
 }

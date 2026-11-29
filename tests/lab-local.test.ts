@@ -74,13 +74,46 @@ describe('issuance workspace on the LOCAL issuer (temporary, while the external 
     expect((await request(app).get('/demo-issuer/lab/api/cases/local-unknown')).status).toBe(404);
   });
 
-  it('refuses a credential it does not issue, and ISSUER_PORTAL_SOURCE=sigma hands the workspace back to the external issuer\'s data API', async () => {
+  it('refuses a credential it does not issue', async () => {
     const { app } = await setup();
     const r = await request(app).post('/demo-issuer/lab/api/cases').send({ identity: { given_name: 'A' }, credentials: [{ credentialConfigurationId: 'eu.europa.ec.eudi.pid_mdoc_emrtd', attributes: {} }] });
     expect(r.status).toBe(422);
-    const back = await setup({ ISSUER_PORTAL_SOURCE: 'sigma', ISSUER_SOR_API_BASE: 'https://issuer-mock.example.test/mock-sor' });
-    expect((await request(back.app).get('/demo-issuer')).text).toContain('id="lab-root"'); // the proxy variant (not reachable here)
-    expect((await request(back.app).get('/demo-issuer/lab/api/presets')).status).toBe(200); // fetch stub answers {}
-    expect(back.cfg.issuer.portalSource).toBe('sigma');
+  });
+
+  it('the issuer is chosen per offer: IN Groupe issuer (its data API) or the local issuer', async () => {
+    const SOR = 'https://issuer-mock.example.test/mock-sor';
+    const seen: string[] = [];
+    const cfg = testConfig({ MOCK_MODE: 'false', ISSUER_MODE: 'external', ISSUER_API_BASE_URL: 'https://issuer.example.test', ISSUER_SOR_API_BASE: SOR, ISSUER_PORTAL_SOURCE: 'sigma' });
+    const svc = await createServices(cfg, (async (url: string, init?: RequestInit) => {
+      seen.push(`${init?.method ?? 'GET'} ${url}`);
+      if (url.endsWith('/api/cases')) return new Response(JSON.stringify({ case: { identifier: 'mock-1', credentials: [], offer: { uri: 'openid-credential-offer://?x', tx_code: '123456' } } }), { status: 201 });
+      if (url.endsWith('/api/cases/mock-1')) return new Response(JSON.stringify({ case: { identifier: 'mock-1' } }));
+      return new Response('{}');
+    }) as unknown as typeof fetch);
+    const app = createApp(cfg, svc);
+    const page = (await request(app).get('/demo-issuer')).text;
+    expect(page).toContain('data-issuers="[&#34;ingroupe&#34;,&#34;local&#34;]"');
+    expect(page).toContain('data-default-issuer="ingroupe"'); // the IN Groupe issuer is preselected
+    expect(page).toContain('IN Groupe issuer');
+    const body = { identity: { given_name: 'A', family_name: 'B', birth_date: '1990-01-01' }, credentials: [{ credentialConfigurationId: 'eu.europa.ec.eudi.birth_certificate_vc_sd_jwt', attributes: { birth_record_reference: 'X1' } }] };
+    // no choice / IN Groupe: the external issuer's data API
+    expect((await request(app).post('/demo-issuer/lab/api/cases').send(body)).body.case.identifier).toBe('mock-1');
+    expect((await request(app).post('/demo-issuer/lab/api/cases').send({ ...body, issuer: 'ingroupe' })).status).toBe(201);
+    expect(seen.filter((s) => s.startsWith('POST') && s.endsWith('/api/cases'))).toHaveLength(2);
+    // local: our own issuer, nothing sent to the external one
+    const before = seen.length;
+    const local = await request(app).post('/demo-issuer/lab/api/cases').send({ ...body, issuer: 'local' });
+    expect(local.status).toBe(201);
+    expect(local.body.case.identifier).toMatch(/^local-/);
+    expect(local.body.case.offer.tx_code).toMatch(/^\d{6}$/);
+    expect(seen.length).toBe(before);
+    // the case is found at the backend that made it
+    expect((await request(app).get(`/demo-issuer/lab/api/cases/${local.body.case.identifier}`)).body.case.identifier).toBe(local.body.case.identifier);
+    expect((await request(app).post(`/demo-issuer/lab/api/cases/${local.body.case.identifier}/offer`)).status).toBe(200);
+    expect((await request(app).get('/demo-issuer/lab/api/cases/mock-1')).body.case.identifier).toBe('mock-1');
+    expect((await request(app).post('/demo-issuer/lab/api/cases').send({ ...body, issuer: 'elsewhere' })).status).toBe(422);
+    // ISSUER_PORTAL_SOURCE=local only changes the preselection
+    const pre = testConfig({ MOCK_MODE: 'false', ISSUER_MODE: 'external', ISSUER_API_BASE_URL: 'https://issuer.example.test', ISSUER_SOR_API_BASE: SOR, ISSUER_PORTAL_SOURCE: 'local' });
+    expect((await request(createApp(pre, await createServices(pre, (async () => new Response('{}')) as unknown as typeof fetch))).get('/demo-issuer')).text).toContain('data-default-issuer="local"');
   });
 });

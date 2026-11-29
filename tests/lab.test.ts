@@ -8,7 +8,7 @@ const SOR = 'https://issuer-mock.sigma.prep.smartid.nuagein.io/mock-sor';
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'content-type': 'application/json' } });
 
 async function setup(env: Record<string, string> = {}) {
-  const cfg = testConfig({ MOCK_MODE: 'false', ISSUER_MODE: 'external', ISSUER_API_BASE_URL: 'https://issuer.sigma.prep.smartid.nuagein.io', ISSUER_SOR_API_BASE: SOR, ...env });
+  const cfg = testConfig({ MOCK_MODE: 'false', ISSUER_MODE: 'external', ISSUER_API_BASE_URL: 'https://issuer.sigma.prep.smartid.nuagein.io', ISSUER_SOR_API_BASE: SOR, ISSUER_PORTAL_SOURCE: 'sigma', ...env });
   const calls: Array<{ url: string; method: string; body?: any }> = [];
   const f = (async (url: string, init?: RequestInit) => {
     if (url.endsWith('/.well-known/openid-credential-issuer')) return json({ credential_issuer: 'https://issuer.sigma.prep.smartid.nuagein.io', credential_configurations_supported: {} });
@@ -72,15 +72,15 @@ describe('issuance workspace (identity → credentials → offer)', () => {
     expect((await request(app).post('/demo-issuer/lab/api/cases/mock-1/offer')).body.case.offer.tx_code).toBe('654321');
     expect((await request(app).get('/demo-issuer/lab/api/cases/mock-1')).body.case.identifier).toBe('mock-1');
     expect((await request(app).get('/demo-issuer/lab/api/cases/..%2Fadmin')).status).toBe(404);
-    const down = testConfig({ MOCK_MODE: 'false', ISSUER_MODE: 'external', ISSUER_API_BASE_URL: 'https://issuer.sigma.prep.smartid.nuagein.io', ISSUER_SOR_API_BASE: SOR });
+    const down = testConfig({ MOCK_MODE: 'false', ISSUER_MODE: 'external', ISSUER_API_BASE_URL: 'https://issuer.sigma.prep.smartid.nuagein.io', ISSUER_SOR_API_BASE: SOR, ISSUER_PORTAL_SOURCE: 'sigma' });
     const svc = await createServices(down, (async () => { throw new Error('offline'); }) as unknown as typeof fetch);
     const r = await request(createApp(down, svc)).get('/demo-issuer/lab/api/presets');
     expect(r.status).toBe(502);
     expect(r.body.error.message).toMatch(/could not be reached/);
   });
 
-  it('without the data API the old portal stays', async () => {
-    const cfg = testConfig({ MOCK_MODE: 'false', ISSUER_MODE: 'external', ISSUER_API_BASE_URL: 'https://issuer.sigma.prep.smartid.nuagein.io', ISSUER_SOR_API_BASE: 'off' });
+  it('ISSUER_PORTAL_SOURCE=samples keeps the older sample-record page', async () => {
+    const cfg = testConfig({ MOCK_MODE: 'false', ISSUER_MODE: 'external', ISSUER_API_BASE_URL: 'https://issuer.sigma.prep.smartid.nuagein.io', ISSUER_PORTAL_SOURCE: 'samples' });
     const app = createApp(cfg, await createServices(cfg, (async () => json({})) as unknown as typeof fetch));
     expect((await request(app).get('/demo-issuer')).text).not.toContain('id="lab-root"');
     expect((await request(app).post('/demo-issuer/lab/api/cases').send({})).status).toBe(404);

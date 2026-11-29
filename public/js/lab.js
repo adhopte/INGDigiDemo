@@ -10,7 +10,8 @@
   var tr = function (k, v) { var s = S[k] || k; if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(v[n]); }); return s; };
 
   var SHARED = { given_name: 1, family_name: 1, birth_date: 1, nationality: 1, resident_country: 1, portrait: 1 }; // provided by the identity
-  var state = { step: 1, presets: [], configs: [], identity: {}, creds: [], uid: 1, caseRec: null, busy: false, error: '', loading: true, loadError: false };
+  var ISSUERS = JSON.parse(root.getAttribute('data-issuers') || '[]');
+  var state = { issuer: root.getAttribute('data-default-issuer') || 'ingroupe', step: 1, presets: [], configs: [], identity: {}, creds: [], uid: 1, caseRec: null, busy: false, error: '', loading: true, loadError: false };
 
   function h(tag, attrs) {
     var el = document.createElement(tag);
@@ -215,7 +216,7 @@
     var needsPortrait = state.creds.some(function (c) { var conf = cfg(c.id); return conf && conf.fields.some(function (f) { return f.name === 'portrait' && f.mandatory; }); });
     if (needsPortrait && !state.identity.portrait) { state.error = tr('lab.err.portrait'); state.step = 1; return render(); }
     state.busy = true; render();
-    var body = { identity: state.identity, credentials: state.creds.map(function (c) { var conf = cfg(c.id); var hasP = conf && conf.fields.some(function (f) { return f.name === 'portrait'; }); return Object.assign({ credentialConfigurationId: c.id, attributes: c.attrs }, hasP && state.identity.portrait ? { portraitFromIdentity: true } : {}); }) };
+    var body = { issuer: state.issuer, identity: state.identity, credentials: state.creds.map(function (c) { var conf = cfg(c.id); var hasP = conf && conf.fields.some(function (f) { return f.name === 'portrait'; }); return Object.assign({ credentialConfigurationId: c.id, attributes: c.attrs }, hasP && state.identity.portrait ? { portraitFromIdentity: true } : {}); }) };
     api('/cases', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }).then(function (res) { state.caseRec = res.case; state.step = 3; }).catch(function (e) { state.error = e.message; }).then(function () { state.busy = false; render(); });
   }
   function addDialog() {
@@ -233,6 +234,12 @@
       h('div', null, h('strong', null, personName()), h('button', { type: 'button', class: 'lab-link', onclick: function () { state.step = 1; render(); } }, tr('lab.edit_identity')))),
       h('div', { class: 'lab-count' }, h('strong', null, String(state.creds.length)), h('span', null, tr('lab.prepared.short'))));
   }
+  function issuerSelect() {
+    if (ISSUERS.length < 2) return null; // only one issuer available: nothing to choose
+    var sel = h('select', { id: 'lab-issuer', 'aria-label': tr('lab.issuer.label'), onchange: function (e) { state.issuer = e.target.value; } },
+      ISSUERS.map(function (i) { return h('option', { value: i, selected: i === state.issuer }, tr('lab.issuer.' + i)); }));
+    return h('div', { class: 'lab-issuer' }, h('label', { for: 'lab-issuer' }, tr('lab.issuer.label')), sel);
+  }
   function stepCredentials() {
     return [
       h('div', { class: 'lab-two' },
@@ -242,7 +249,7 @@
         personCard()),
       h('div', { class: 'lab-actions' },
         h('button', { type: 'button', class: 'btn btn-secondary', onclick: function () { state.step = 1; state.error = ''; render(); } }, icon(ICONS.back), tr('lab.back_identity')),
-        h('button', { type: 'button', class: 'btn', disabled: state.busy, onclick: createOffer }, state.busy ? tr('lab.creating') : tr('lab.create_offer')))
+        h('span', { class: 'lab-action-group' }, issuerSelect(), h('button', { type: 'button', class: 'btn', disabled: state.busy, onclick: createOffer }, state.busy ? tr('lab.creating') : tr('lab.create_offer'))))
     ];
   }
 
@@ -296,6 +303,7 @@
     return [
       h('section', { class: 'panel lab-panel lab-offer', 'aria-labelledby': 'lab-h3' },
         h('h2', { id: 'lab-h3' }, tr('lab.offer.title')),
+        ISSUERS.length > 1 ? h('p', { class: 'note lab-issued-by' }, tr('lab.issuer.label') + ': ' + tr('lab.issuer.' + (state.caseRec && String(state.caseRec.identifier).indexOf('local-') === 0 ? 'local' : 'ingroupe'))) : null,
         h('div', { class: 'lab-offer-grid' },
           h('div', null,
             offer.tx_code ? h('div', { class: 'lab-tx' }, h('div', null, h('small', null, tr('lab.tx')), h('strong', { class: 'lab-tx-code' }, offer.tx_code)), h('button', { type: 'button', class: 'btn btn-secondary btn-small', onclick: function () { copy(offer.tx_code); } }, tr('lab.copy_code'))) : null,

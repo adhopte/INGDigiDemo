@@ -796,5 +796,8 @@
   "ins.claims.review": "In behandeling",
   "mockw.no_hiid": "Geen gezondheids-id in deze wallet. Log eerst in bij Demo Health met uw PID.",
   "mockw.no_ehic": "Geen EHIC in deze wallet. Haal die eerst op bij Demo Health (inloggen met uw gezondheids-id).",
-  "mockw.go_health": "Naar Demo Health"
+  "mockw.go_health": "Naar Demo Health",
+  "lab.issuer.label": "Uitgever",
+  "lab.issuer.ingroupe": "IN Groupe-uitgever",
+  "lab.issuer.local": "Lokale uitgever"
 }

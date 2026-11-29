@@ -796,5 +796,8 @@
   "ins.claims.review": "En revisión",
   "mockw.no_hiid": "No hay identificador sanitario en esta cartera. Inicie sesión primero en Demo Health con su PID.",
   "mockw.no_ehic": "No hay TSE en esta cartera. Obténgala primero en Demo Health (inicio de sesión con su identificador sanitario).",
-  "mockw.go_health": "Ir a Demo Health"
+  "mockw.go_health": "Ir a Demo Health",
+  "lab.issuer.label": "Emisor",
+  "lab.issuer.ingroupe": "Emisor de IN Groupe",
+  "lab.issuer.local": "Emisor local"
 }

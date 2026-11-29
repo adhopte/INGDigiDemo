@@ -17,10 +17,15 @@ const clean = (v: unknown): v is string => typeof v === 'string' && v.length <= 
 export function labRouter(ctx: Ctx): Router {
   const { cfg, svc } = ctx;
   const r = Router();
-  // temporary: the workspace issues with the LOCAL issuer while the external one is under maintenance (ISSUER_PORTAL_SOURCE=sigma switches back)
-  const lab = !cfg.mockMode && cfg.issuer.portalSource === 'local' ? new LocalLab(cfg, svc.local) : undefined;
+  // Two backends, chosen per offer in the page: the IN Groupe issuer (its data API, when known) or the local issuer (live mode)
+  if (cfg.issuer.portalSource === 'samples') return r; // the older sample-record page (extras) stays
+  const lab = !cfg.mockMode ? new LocalLab(cfg, svc.local) : undefined;
   const base = cfg.issuer.sorApiBase;
   if (!base && !lab) return r;
+  const issuers = [...(base ? ['ingroupe'] : []), ...(lab ? ['local'] : [])];
+  const defaultIssuer = cfg.issuer.portalSource === 'local' && lab ? 'local' : issuers[0]!;
+  const isLocalCase = (id: string) => id.startsWith('local-');
+  const useLocal = (issuer: unknown) => (issuer === 'local' && !!lab) || (!base && !!lab) ? true : false;
 
   const call = async (path: string, init: RequestInit = {}): Promise<{ status: number; body: unknown }> => {
     try {
@@ -38,17 +43,17 @@ export function labRouter(ctx: Ctx): Router {
 
   r.use('/demo-issuer', (_req, res, next) => { res.locals.skin = 'dashboard'; res.locals.basePath = ''; next(); });
 
-  r.get('/demo-issuer', (_req, res) => res.render('issuer/lab', { title: res.locals.t('lab.title') }));
+  r.get('/demo-issuer', (_req, res) => res.render('issuer/lab', { title: res.locals.t('lab.title'), issuers, defaultIssuer }));
 
   const api = Router();
   api.use(express.json({ limit: '2mb' }));
-  api.get('/presets', async (_req, res) => send(res, lab ? { status: 200, body: lab.presets() } : await call('/api/presets')));
+  api.get('/presets', async (_req, res) => send(res, !base ? { status: 200, body: lab!.presets() } : await call('/api/presets')));
   api.get('/configurations', async (req: Request, res) => {
     const lang = typeof req.query.locale === 'string' && /^[a-z]{2}$/.test(req.query.locale) ? req.query.locale : 'en';
-    send(res, lab ? { status: 200, body: lab.configurations(lang) } : await call(`/api/configurations?locale=${lang}`));
+    send(res, !base ? { status: 200, body: lab!.configurations(lang) } : await call(`/api/configurations?locale=${lang}`));
   });
   api.post('/cases', async (req, res) => {
-    const b = req.body as { identity?: Record<string, unknown>; credentials?: Array<Record<string, unknown>> } | undefined;
+    const b = req.body as { identity?: Record<string, unknown>; credentials?: Array<Record<string, unknown>>; issuer?: unknown } | undefined;
     const identity = b?.identity;
     const creds = b?.credentials;
     const bad = (m: string) => void res.status(422).json({ error: { message: m } });
@@ -70,10 +75,11 @@ export function labRouter(ctx: Ctx): Router {
       }
       credentials.push({ credentialConfigurationId: c.credentialConfigurationId, attributes: attrs, ...(c.portraitFromIdentity === true ? { portraitFromIdentity: true } : {}) });
     }
-    send(res, lab ? await lab.createCase(id, credentials as Array<{ credentialConfigurationId: string; attributes: Record<string, unknown>; portraitFromIdentity?: boolean }>) : await call('/api/cases', { method: 'POST', body: JSON.stringify({ identity: id, credentials }) }));
+    if (b?.issuer !== undefined && !issuers.includes(String(b.issuer))) return bad('Unknown issuer.');
+    send(res, useLocal(b?.issuer ?? defaultIssuer) ? await lab!.createCase(id, credentials as Array<{ credentialConfigurationId: string; attributes: Record<string, unknown>; portraitFromIdentity?: boolean }>) : await call('/api/cases', { method: 'POST', body: JSON.stringify({ identity: id, credentials }) }));
   });
-  api.get('/cases/:id', async (req, res) => (ID.test(String(req.params.id)) ? send(res, lab ? lab.get(String(req.params.id)) : await call(`/api/cases/${encodeURIComponent(String(req.params.id))}`)) : void res.sendStatus(404)));
-  api.post('/cases/:id/offer', async (req, res) => (ID.test(String(req.params.id)) ? send(res, lab ? await lab.regenerate(String(req.params.id)) : await call(`/api/cases/${encodeURIComponent(String(req.params.id))}/offer`, { method: 'POST' })) : void res.sendStatus(404)));
+  api.get('/cases/:id', async (req, res) => (ID.test(String(req.params.id)) ? send(res, isLocalCase(String(req.params.id)) && lab ? lab.get(String(req.params.id)) : base ? await call(`/api/cases/${encodeURIComponent(String(req.params.id))}`) : { status: 404, body: { error: { message: 'Unknown case.' } } }) : void res.sendStatus(404)));
+  api.post('/cases/:id/offer', async (req, res) => (ID.test(String(req.params.id)) ? send(res, isLocalCase(String(req.params.id)) && lab ? await lab.regenerate(String(req.params.id)) : base ? await call(`/api/cases/${encodeURIComponent(String(req.params.id))}/offer`, { method: 'POST' }) : { status: 404, body: { error: { message: 'Unknown case.' } } }) : void res.sendStatus(404)));
   r.use('/demo-issuer/lab/api', api);
   return r;
 }

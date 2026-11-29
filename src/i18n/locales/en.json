@@ -796,5 +796,8 @@
   "ins.claims.review": "In review",
   "mockw.no_hiid": "No Health ID in this wallet. Sign in at Demo Health with your PID first.",
   "mockw.no_ehic": "No EHIC in this wallet. Get it at Demo Health first (sign in with your Health ID).",
-  "mockw.go_health": "Go to Demo Health"
+  "mockw.go_health": "Go to Demo Health",
+  "lab.issuer.label": "Issuer",
+  "lab.issuer.ingroupe": "IN Groupe issuer",
+  "lab.issuer.local": "Local issuer"
 }

@@ -140,3 +140,6 @@
 @media (max-width: 640px) { .lab-stepbar { flex-direction: column; align-items: stretch; gap: .2rem; } .lab-cred-sum { display: none; } .lab-actions .btn { flex: 1; } }
 
 .lab-qr-img { width: min(100%, 340px); max-width: 340px; height: auto; }
+
+.lab-issuer { display: inline-flex; align-items: center; gap: .5rem; } .lab-issuer label { margin: 0; white-space: nowrap; } .lab-issuer select { min-width: 12rem; max-width: 16rem; }
+.lab-issued-by { text-align: center; margin: -.4rem 0 1rem; }

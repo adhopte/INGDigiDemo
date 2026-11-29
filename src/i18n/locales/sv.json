@@ -796,5 +796,8 @@
   "ins.claims.review": "Under granskning",
   "mockw.no_hiid": "Inget hälso-ID i den här plånboken. Logga först in hos Demo Health med ditt PID.",
   "mockw.no_ehic": "Inget EHIC i den här plånboken. Hämta det först hos Demo Health (logga in med ditt hälso-ID).",
-  "mockw.go_health": "Gå till Demo Health"
+  "mockw.go_health": "Gå till Demo Health",
+  "lab.issuer.label": "Utfärdare",
+  "lab.issuer.ingroupe": "IN Groupe-utfärdare",
+  "lab.issuer.local": "Lokal utfärdare"
 }
