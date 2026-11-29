@@ -799,5 +799,13 @@
   "mockw.go_health": "Mur għal Demo Health",
   "lab.issuer.label": "Emittent",
   "lab.issuer.ingroupe": "Emittent ta’ IN Groupe",
-  "lab.issuer.local": "Emittent lokali"
+  "lab.issuer.local": "Emittent lokali",
+  "dash.apps.title": "Applikazzjonijiet ta’ verifika ta’ prossimità",
+  "dash.apps.desc": "Qarrej mdoc offline / ta’ persuna (ISO 18013-5) għal PID, mDL u EHIC. Agħżel it-tip ta’ kredenzjali, skennja l-kodiċi QR tal-wallet u aqrah permezz tal-Bluetooth.",
+  "dash.apps.android": "Android (APK)",
+  "dash.apps.android.note": "Android 10 jew aktar ġdid. Ippermetti l-installazzjoni minn din is-sors.",
+  "dash.apps.ios": "iOS (IPA)",
+  "dash.apps.ios.note": "Bini mhux iffirmat: erġa’ iffirma bil-profil tal-iżviluppatur Apple tiegħek qabel l-installazzjoni.",
+  "dash.apps.download": "Niżżel",
+  "dash.apps.soon": "Għadu mhux disponibbli"
 }

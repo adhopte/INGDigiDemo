@@ -799,5 +799,13 @@
   "mockw.go_health": "Aller à Demo Health",
   "lab.issuer.label": "Émetteur",
   "lab.issuer.ingroupe": "Émetteur IN Groupe",
-  "lab.issuer.local": "Émetteur local"
+  "lab.issuer.local": "Émetteur local",
+  "dash.apps.title": "Applications de vérification de proximité",
+  "dash.apps.desc": "Lecteur mdoc hors ligne / en présentiel (ISO 18013-5) pour PID, mDL et EHIC. Choisissez un type de justificatif, scannez le QR code du wallet et lisez-le en Bluetooth.",
+  "dash.apps.android": "Android (APK)",
+  "dash.apps.android.note": "Android 10 ou plus récent. Autorisez l’installation depuis cette source.",
+  "dash.apps.ios": "iOS (IPA)",
+  "dash.apps.ios.note": "Version non signée : re-signez-la avec votre profil développeur Apple avant l’installation.",
+  "dash.apps.download": "Télécharger",
+  "dash.apps.soon": "Pas encore disponible"
 }

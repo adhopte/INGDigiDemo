@@ -799,5 +799,13 @@
   "mockw.go_health": "Gå til Demo Health",
   "lab.issuer.label": "Udsteder",
   "lab.issuer.ingroupe": "IN Groupe-udsteder",
-  "lab.issuer.local": "Lokal udsteder"
+  "lab.issuer.local": "Lokal udsteder",
+  "dash.apps.title": "Proximity-verifikationsapps",
+  "dash.apps.desc": "Offline-/fysisk mdoc-læser (ISO 18013-5) til PID, mDL og EHIC. Vælg en bevistype, scan wallettens QR-kode og læs den via Bluetooth.",
+  "dash.apps.android": "Android (APK)",
+  "dash.apps.android.note": "Android 10 eller nyere. Tillad installation fra denne kilde.",
+  "dash.apps.ios": "iOS (IPA)",
+  "dash.apps.ios.note": "Usigneret build: gensignér med din Apple-udviklerprofil før installation.",
+  "dash.apps.download": "Download",
+  "dash.apps.soon": "Ikke tilgængelig endnu"
 }

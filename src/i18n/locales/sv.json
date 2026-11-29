@@ -799,5 +799,13 @@
   "mockw.go_health": "Gå till Demo Health",
   "lab.issuer.label": "Utfärdare",
   "lab.issuer.ingroupe": "IN Groupe-utfärdare",
-  "lab.issuer.local": "Lokal utfärdare"
+  "lab.issuer.local": "Lokal utfärdare",
+  "dash.apps.title": "Närverifieringsappar",
+  "dash.apps.desc": "Offline-/fysisk mdoc-läsare (ISO 18013-5) för PID, mDL och EHIC. Välj typ av bevis, skanna plånbokens QR-kod och läs den via Bluetooth.",
+  "dash.apps.android": "Android (APK)",
+  "dash.apps.android.note": "Android 10 eller senare. Tillåt installation från den här källan.",
+  "dash.apps.ios": "iOS (IPA)",
+  "dash.apps.ios.note": "Osignerad build: signera om med din Apple-utvecklarprofil innan installation.",
+  "dash.apps.download": "Ladda ned",
+  "dash.apps.soon": "Inte tillgänglig ännu"
 }

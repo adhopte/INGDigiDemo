@@ -799,5 +799,13 @@
   "mockw.go_health": "Go to Demo Health",
   "lab.issuer.label": "Issuer",
   "lab.issuer.ingroupe": "IN Groupe issuer",
-  "lab.issuer.local": "Local issuer"
+  "lab.issuer.local": "Local issuer",
+  "dash.apps.title": "Proximity verifier apps",
+  "dash.apps.desc": "Offline / in-person mdoc reader (ISO 18013-5) for PID, mDL and EHIC. Choose a credential type, scan the wallet’s QR code and read it over Bluetooth.",
+  "dash.apps.android": "Android (APK)",
+  "dash.apps.android.note": "Android 10 or newer. Allow installs from this source to sideload.",
+  "dash.apps.ios": "iOS (IPA)",
+  "dash.apps.ios.note": "Unsigned build: re-sign with your Apple developer profile before installing.",
+  "dash.apps.download": "Download",
+  "dash.apps.soon": "Not available yet"
 }

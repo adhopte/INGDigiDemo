@@ -799,5 +799,13 @@
   "mockw.go_health": "Ir a Demo Health",
   "lab.issuer.label": "Emisor",
   "lab.issuer.ingroupe": "Emisor de IN Groupe",
-  "lab.issuer.local": "Emisor local"
+  "lab.issuer.local": "Emisor local",
+  "dash.apps.title": "Aplicaciones de verificación de proximidad",
+  "dash.apps.desc": "Lector mdoc sin conexión / presencial (ISO 18013-5) para PID, mDL y EHIC. Elija un tipo de credencial, escanee el código QR de la cartera y léala por Bluetooth.",
+  "dash.apps.android": "Android (APK)",
+  "dash.apps.android.note": "Android 10 o posterior. Permita instalar desde esta fuente.",
+  "dash.apps.ios": "iOS (IPA)",
+  "dash.apps.ios.note": "Compilación sin firmar: vuelva a firmarla con su perfil de desarrollador de Apple antes de instalarla.",
+  "dash.apps.download": "Descargar",
+  "dash.apps.soon": "Aún no disponible"
 }

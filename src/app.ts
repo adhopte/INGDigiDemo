@@ -2,6 +2,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import session from 'express-session';
 import helmet from 'helmet';
 import MemoryStore from 'memorystore';
+import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT_DIR, type AppConfig } from './config.js';
 import { i18nMiddleware } from './i18n/index.js';
@@ -88,7 +89,25 @@ export function createApp(cfg: AppConfig, svc: Services) {
     next();
   });
 
-  app.get('/', (_req, res) => res.render('dashboard', { title: res.locals.t('dash.title') }));
+  // Proximity verifier app downloads (files live in public/downloads; absent files render as "not available yet").
+  const DOWNLOADS = path.join(ROOT_DIR, 'public', 'downloads');
+  const verifierFiles = [
+    { id: 'android', file: 'IN-Groupe-Verifier.apk', type: 'application/vnd.android.package-archive' },
+    { id: 'ios', file: 'IN-Groupe-Verifier-unsigned.ipa', type: 'application/octet-stream' },
+  ];
+  app.get('/downloads/:file', (req, res, next) => {
+    const f = verifierFiles.find((v) => v.file === req.params.file);
+    if (!f) return next();
+    res.download(path.join(DOWNLOADS, f.file), f.file, (err) => { if (err && !res.headersSent) next(); });
+  });
+  app.get('/', (_req, res) => {
+    const verifierApps = verifierFiles.map((v) => {
+      const full = path.join(DOWNLOADS, v.file);
+      const ok = fs.existsSync(full);
+      return { id: v.id, file: v.file, available: ok, sizeMb: ok ? Math.round(fs.statSync(full).size / 1048576) : 0 };
+    });
+    res.render('dashboard', { title: res.locals.t('dash.title'), verifierApps });
+  });
   app.use(adminRouter(ctx));
   app.use(labRouter(ctx)); // the issuance workspace (identity → credentials → offer) takes over /demo-issuer when the issuer's data API is known
   app.use(extrasRouter(ctx));

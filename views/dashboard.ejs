@@ -26,6 +26,24 @@
     </ul>
   </section>
 
+  <section aria-labelledby="apps-h" class="panel">
+    <h2 id="apps-h"><%= t('dash.apps.title') %></h2>
+    <p><%= t('dash.apps.desc') %></p>
+    <ul class="cards">
+      <% verifierApps.forEach(function (a) { %>
+        <li class="card">
+          <h3><%= t('dash.apps.' + a.id) %></h3>
+          <p class="card-meta"><%= t('dash.apps.' + a.id + '.note') %></p>
+          <% if (a.available) { %>
+            <a class="btn" href="/downloads/<%= a.file %>" download><%= t('dash.apps.download') %> (<%= a.sizeMb %> MB)</a>
+          <% } else { %>
+            <p class="card-meta"><strong><%= t('dash.apps.soon') %></strong></p>
+          <% } %>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+
   <section aria-labelledby="how-h" class="panel">
     <h2 id="how-h"><%= t('dash.how.title') %></h2>
     <ol class="steps">

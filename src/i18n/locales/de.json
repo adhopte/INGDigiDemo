@@ -799,5 +799,13 @@
   "mockw.go_health": "Zu Demo Health",
   "lab.issuer.label": "Aussteller",
   "lab.issuer.ingroupe": "IN-Groupe-Aussteller",
-  "lab.issuer.local": "Lokaler Aussteller"
+  "lab.issuer.local": "Lokaler Aussteller",
+  "dash.apps.title": "Proximity-Verifier-Apps",
+  "dash.apps.desc": "Offline-/Vor-Ort-mdoc-Leser (ISO 18013-5) für PID, mDL und EHIC. Nachweistyp wählen, QR-Code der Wallet scannen und per Bluetooth auslesen.",
+  "dash.apps.android": "Android (APK)",
+  "dash.apps.android.note": "Android 10 oder neuer. Installation aus dieser Quelle erlauben.",
+  "dash.apps.ios": "iOS (IPA)",
+  "dash.apps.ios.note": "Unsignierter Build: vor der Installation mit Ihrem Apple-Entwicklerprofil neu signieren.",
+  "dash.apps.download": "Herunterladen",
+  "dash.apps.soon": "Noch nicht verfügbar"
 }
