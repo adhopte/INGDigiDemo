@@ -29,7 +29,7 @@ export function insuranceRouter(ctx: Ctx, rp: RpConfig): Router {
     const authority = c.issuing_authority && typeof c.issuing_authority === 'object' ? str((c.issuing_authority as Record<string, unknown>).name) : str(c.issuing_authority);
     res.render('insurance/account', {
       title: res.locals.t('ins.account.title'),
-      c, standing: coverStanding(c), name: str(c.subject).replace(/\s*\(\d{4}-\d{2}-\d{2}\)\s*$/, ''),
+      c, standing: coverStanding(c), name: str(c.subject),
       member: pan ? `${pan.slice(0, 2)}••••••${pan.slice(-3)}` : '', authority,
     });
   });

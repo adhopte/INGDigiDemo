@@ -334,7 +334,8 @@
           "subject": "subject",
           "credential_holder": "credential_holder",
           "document_id": "document_id",
-          "competent_institution": "competent_institution"
+          "competent_institution": "competent_institution",
+          "date_of_birth": "date_of_birth"
         }
       },
       "claims": [
@@ -346,7 +347,8 @@
         "authentic_source",
         "starting_date",
         "ending_date",
-        "subject"
+        "subject",
+        "date_of_birth"
       ]
     }
   },
@@ -966,6 +968,7 @@
           "claims": [
             "personal_administrative_number",
             "subject",
+            "date_of_birth",
             "starting_date",
             "ending_date",
             "issuing_country",
@@ -974,11 +977,13 @@
           "minClaims": [
             "personal_administrative_number",
             "subject",
+            "date_of_birth",
             "ending_date"
           ],
           "compactClaims": [
             "personal_administrative_number",
             "subject",
+            "date_of_birth",
             "ending_date"
           ]
         }

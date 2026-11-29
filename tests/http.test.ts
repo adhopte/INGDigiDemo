@@ -912,7 +912,8 @@ describe('Demo Health (PID → Health ID → EHIC) and Demo Insure (EHIC login)'
     expect(ehic['Personal administrative number']).toBe(hiid['Health insurance ID']); // derived from the Health ID
     expect(ehic['Issuing country']).toBe('France');
     expect(ehic['Credential holder']).toBe('Camille Demo'); // plain text: a wallet shows a nested value as raw map text
-    expect(ehic['Cardholder']).toMatch(/^Camille Demo \(\d{4}-\d{2}-\d{2}\)$/);
+    expect(ehic['Cardholder']).toBe('Camille Demo'); // the name only
+    expect(ehic['Date of birth']).toMatch(/1992|April|17/); // the date of birth is an attribute of its own
     // 3. the insurer: EHIC login
     expect((await a.get('/insurance/account')).headers.location).toBe('/insurance/login');
     expect(await present('insurance', '/insurance/login')).toBe('/insurance/account');
@@ -950,7 +951,9 @@ describe('Demo Health (PID → Health ID → EHIC) and Demo Insure (EHIC login)'
     expect(md.demo_ehic_mdoc.claims.map((c: any) => c.path[1])).toEqual(expect.arrayContaining(['social_security_pin', 'competent_institution', 'credential_holder', 'subject']));
     expect(md.demo_ehic).toBeUndefined(); // Health ID and EHIC exist only as mdoc: online and offline
     expect(md.demo_hiid).toBeUndefined();
-    expect(md.demo_ehic_mdoc.display[0].name).toMatch(/\(mdoc\)$/);
+    expect(md.demo_ehic_mdoc.display[0].name).toBe('European Health Insurance Card (EHIC)'); // no format in the name
+    expect(md.demo_hiid_mdoc.display[0].name).toBe('Health ID');
+    expect(md.demo_ehic_mdoc.claims.map((c: any) => c.path[1])).toContain('date_of_birth');
     expect(md.demo_hiid_mdoc).toMatchObject({ format: 'mso_mdoc', doctype: 'eu.europa.ec.eudi.hiid.1' });
   });
 });
