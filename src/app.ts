@@ -101,7 +101,8 @@ export function createApp(cfg: AppConfig, svc: Services) {
     res.download(path.join(DOWNLOADS, f.file), f.file, (err) => { if (err && !res.headersSent) next(); });
   });
   app.get('/', (_req, res) => {
-    const verifierApps = verifierFiles.map((v) => {
+    // The iOS IPA is built and kept in public/downloads but its link is hidden from the dashboard for now.
+    const verifierApps = verifierFiles.filter((v) => v.id !== 'ios').map((v) => {
       const full = path.join(DOWNLOADS, v.file);
       const ok = fs.existsSync(full);
       return { id: v.id, file: v.file, available: ok, sizeMb: ok ? Math.round(fs.statSync(full).size / 1048576) : 0 };
