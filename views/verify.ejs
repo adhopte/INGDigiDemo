@@ -23,7 +23,8 @@
       </div>
       <div class="handoff-desktop">
         <p><%= t('verify.desktop') %></p>
-        <% if (qr) { %><img class="qr qr-wide" src="<%= qr %>" width="720" height="720" alt="<%= t('verify.qr_alt') %>">
+        <% if (qr) { %><img class="qr qr-default" id="verify-qr" src="<%= qr %>" width="340" height="340" alt="<%= t('verify.qr_alt') %>">
+        <p><button type="button" class="btn btn-secondary btn-small" data-qr-zoom="verify-qr" data-close="<%= t('qr.close') %>" hidden><%= t('qr.enlarge') %></button></p>
         <% } else { %><p class="alert alert-info" role="note"><%= t('verify.qr_too_long') %></p><% } %>
       </div>
     </div>
@@ -55,4 +56,5 @@
   <p><a href="/<%= rp.id %>/"><%= t("btn.cancel") %></a></p>
 </div>
 <script src="/js/verify-poll.js?v=<%= v %>" defer></script>
+<script src="/js/qr-zoom.js?v=<%= v %>" defer></script>
 <%- include('partials/foot') %>

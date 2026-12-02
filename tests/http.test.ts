@@ -203,7 +203,8 @@ describe('phone-camera hand-off and QR scannability', () => {
     const page = (await a.get(loc)).text;
     expect(page).not.toContain('Scanning not working?');
     expect((page.match(/data:image\/svg\+xml/g) ?? []).length).toBe(1); // one QR code only, large enough to scan
-    expect(page).toContain('width="720"');
+    expect(page).toContain('width="340"');
+    expect(page).toContain('data-qr-zoom="verify-qr"');
     const open = await request(app).get(`/bank/verify/open/${id}`); // no session cookie: a different device
     expect(open.status).toBe(200);
     expect(open.text).toContain('openid4vp://authorize?');
